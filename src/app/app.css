@@ -1,0 +1,128 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  padding-block: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand__dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.brand__dots span {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.brand__dots span:last-child {
+  background: var(--accent-2);
+}
+
+.app-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.app-main {
+  flex: 1;
+  padding-block: 1.5rem 3rem;
+}
+
+.app-footer {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Compteur de requêtes : une jauge qui se vide et change de couleur quand il en reste peu */
+.quota {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 0 auto;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.quota__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--accent-2) 25%, transparent);
+  transition: width 0.4s ease;
+}
+
+.quota__text {
+  position: relative; /* au-dessus de la jauge */
+}
+
+.quota__refill {
+  color: var(--text-muted);
+}
+
+.quota.is-low .quota__bar {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.quota.is-empty {
+  border-color: var(--loss);
+}
+
+.quota.is-empty .quota__bar {
+  background: transparent;
+}
+
+@media (max-width: 480px) {
+  .quota {
+    order: 3; /* sur téléphone : sous le logo et le menu, sur toute la largeur */
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  .app-nav .btn {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+  }
+}

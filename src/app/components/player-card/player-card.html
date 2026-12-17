@@ -1,0 +1,46 @@
+<div class="player">
+  <div class="player__identity">
+    <span class="player__icon">
+      <img [src]="player().iconUrl" alt="" width="64" height="64" />
+      @if (player().level !== null) {
+        <span class="player__level" title="Niveau">{{ player().level }}</span>
+      }
+    </span>
+    <div>
+      <p class="player__name">
+        {{ player().gameName }}<span class="muted">#{{ player().tagLine }}</span>
+      </p>
+      <p class="muted small">Serveur {{ platformLabel() }}</p>
+    </div>
+  </div>
+
+  @if (showRanks()) {
+    <ul class="player__ranks">
+      @for (rank of player().ranks; track rank.queue) {
+        <li class="rank">
+          <span class="muted small">{{ rank.queue }}</span>
+          <span><strong>{{ rank.tier }}</strong> · {{ rank.lp }} LP</span>
+          <span class="muted small">{{ rank.wins }}V {{ rank.losses }}D ({{ winRate(rank.wins, rank.losses) }} %)</span>
+        </li>
+      } @empty {
+        <li class="rank muted small">Non classé cette saison</li>
+      }
+    </ul>
+  }
+</div>
+
+@if (showChampions()) {
+  <h3 class="champions__title">Champions les plus joués</h3>
+  <ul class="champions">
+    @for (champion of player().topChampions; track champion.name) {
+      <li class="champion" [title]="champion.name + ' : ' + (champion.points | number) + ' points de maîtrise'">
+        <img [src]="champion.imageUrl" [alt]="champion.name" width="56" height="56" loading="lazy" />
+        <span class="champion__level">M{{ champion.level }}</span>
+        <span class="champion__name">{{ champion.name }}</span>
+        <span class="muted small">{{ champion.points | number }} pts</span>
+      </li>
+    } @empty {
+      <li class="muted">Maîtrises indisponibles.</li>
+    }
+  </ul>
+}

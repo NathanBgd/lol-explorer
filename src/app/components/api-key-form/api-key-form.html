@@ -1,0 +1,54 @@
+<section class="card key-setup">
+  <h1>Clé d'API Riot Games</h1>
+
+  @if (config.keySource()) {
+    <p class="muted">Clé active : {{ config.keySource() }}.</p>
+  } @else {
+    <p>
+      L'application a besoin d'une clé d'API Riot (gratuite). Connectez-vous sur
+      <a href="https://developer.riotgames.com" target="_blank" rel="noopener">developer.riotgames.com</a>,
+      copiez la « Development API Key » du tableau de bord et collez-la ci-dessous.
+    </p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="key-setup__form">
+    <label for="api-key">Clé (commence par RGAPI-)</label>
+    <div class="key-setup__row">
+      <input
+        id="api-key"
+        type="text"
+        formControlName="apiKey"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="RGAPI-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+      />
+      <button type="submit" class="btn btn-primary" [disabled]="verifying()">
+        {{ verifying() ? 'Vérification…' : 'Vérifier et enregistrer' }}
+      </button>
+    </div>
+
+    @if (apiKey?.touched && apiKey?.hasError('required')) {
+      <p class="field-error">La clé est obligatoire.</p>
+    }
+    @if (apiKey?.touched && apiKey?.hasError('pattern')) {
+      <p class="field-error">Format attendu : RGAPI- suivi de 32 caractères séparés par des tirets.</p>
+    }
+    @if (errorMessage()) {
+      <p class="alert alert-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <p class="muted small">
+      Une clé de développement expire au bout de 24 h. Elle reste dans ce navigateur et n'est jamais
+      dans le dépôt Git. On peut aussi la mettre dans <code>public/config.json</code> (voir le README).
+    </p>
+  </form>
+
+  <div class="key-setup__actions">
+    @if (config.keySource() === 'navigateur') {
+      <button type="button" class="btn btn-ghost" (click)="forgetKey()">Oublier la clé de ce navigateur</button>
+    }
+    @if (canCancel()) {
+      <button type="button" class="btn btn-ghost" (click)="done.emit()">Annuler</button>
+    }
+  </div>
+</section>

@@ -1,0 +1,18 @@
+<h1>Parties favorites</h1>
+
+@if (favorites.count() === 0) {
+  <div class="empty">
+    <p class="empty__title">Aucune partie favorite</p>
+    <p class="muted">
+      Cliquez sur le ♡ d'une partie pour la retrouver ici.
+      <a routerLink="/">Faire une recherche</a>
+    </p>
+  </div>
+} @else {
+  <p class="muted">{{ favorites.count() }} partie(s) gardée(s) dans ce navigateur.</p>
+  <app-match-list [matches]="favorites.items()" imageStyle="loading" (selectMatch)="selectedMatch.set($event)" />
+}
+
+@if (selectedMatch(); as match) {
+  <app-match-detail [match]="match" (closed)="selectedMatch.set(null)" />
+}

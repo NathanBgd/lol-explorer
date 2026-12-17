@@ -1,0 +1,55 @@
+<section class="slider" aria-label="Diaporama des parties">
+  <div class="slider__stage">
+    <button type="button" class="slider__arrow slider__arrow--prev" (click)="previous()" aria-label="Partie précédente">‹</button>
+
+    @if (current(); as match) {
+      <figure class="slider__figure">
+        <button type="button" class="slider__image" (click)="selectMatch.emit(match)" [attr.aria-label]="'Voir le détail : ' + match.championName">
+          <img [src]="match.images.splash" [alt]="match.championName" width="1215" height="717" />
+          <span class="slider__overlay" [class.win]="match.win" [class.loss]="!match.win">
+            <span class="slider__result">{{ match.remake ? 'Remake' : match.win ? 'Victoire' : 'Défaite' }}</span>
+            <span class="slider__champion">{{ match.championName }}</span>
+            <span class="slider__kda">
+              {{ match.kills }} / {{ match.deaths }} / {{ match.assists }}
+              <small>· {{ match.kda | number: '1.2-2' }} KDA</small>
+            </span>
+          </span>
+        </button>
+        <figcaption class="slider__caption">
+          <div class="slider__text">
+            <p class="slider__title">{{ match.queueName }} · {{ match.durationSec | duration }}</p>
+            <p class="muted">{{ match.playerName }} · {{ match.playedAt | date: 'EEEE d MMMM y, HH:mm' }}</p>
+          </div>
+          <div class="slider__items">
+            @for (item of match.items; track $index) {
+              <img [src]="item" alt="" width="28" height="28" />
+            }
+          </div>
+          <app-favorite-button [match]="match" />
+          <span class="slider__counter">{{ index() + 1 }} / {{ matches().length }}</span>
+        </figcaption>
+      </figure>
+    }
+
+    <button type="button" class="slider__arrow slider__arrow--next" (click)="next()" aria-label="Partie suivante">›</button>
+  </div>
+
+  <ol class="slider__thumbs">
+    @for (match of matches(); track match.matchId + match.puuid; let i = $index) {
+      <li>
+        <button
+          type="button"
+          class="slider__thumb"
+          [class.is-active]="i === index()"
+          [class.is-win]="match.win"
+          [attr.aria-label]="'Partie ' + (i + 1) + ' : ' + match.championName"
+          (click)="index.set(i)"
+        >
+          <img [src]="match.images.tile" alt="" loading="lazy" />
+        </button>
+      </li>
+    }
+  </ol>
+
+  <p class="slider__hint muted small">Astuce : les flèches ← → du clavier font défiler les parties.</p>
+</section>

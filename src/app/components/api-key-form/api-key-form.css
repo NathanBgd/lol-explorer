@@ -1,0 +1,32 @@
+.key-setup {
+  max-width: 40rem;
+  margin: 2rem auto;
+}
+
+.key-setup h1 {
+  margin-top: 0;
+  font-size: 1.5rem;
+}
+
+.key-setup__form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.key-setup__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.key-setup__row input {
+  flex: 1 1 16rem;
+  font-family: ui-monospace, monospace;
+}
+
+.key-setup__actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}

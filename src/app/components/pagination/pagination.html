@@ -1,0 +1,7 @@
+@if (page() > 1 || hasNext()) {
+  <nav class="pagination" aria-label="Pages de résultats">
+    <button type="button" class="btn btn-ghost" [disabled]="page() === 1" (click)="pageChange.emit(page() - 1)">‹ Plus récentes</button>
+    <span class="pagination__current">Page {{ page() }}</span>
+    <button type="button" class="btn btn-ghost" [disabled]="!hasNext()" (click)="pageChange.emit(page() + 1)">Plus anciennes ›</button>
+  </nav>
+}

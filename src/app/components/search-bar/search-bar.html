@@ -1,0 +1,35 @@
+<div class="search-bar">
+  <label for="search-platform" class="sr-only">Région</label>
+  <select id="search-platform" class="search-bar__platform" [formControl]="platform()">
+    @for (option of platforms; track option.value) {
+      <option [value]="option.value">{{ option.label }}</option>
+    }
+  </select>
+
+  <label for="search-text" class="sr-only">Riot ID</label>
+  <input
+    id="search-text"
+    type="search"
+    [formControl]="riotId()"
+    placeholder="Pseudo#TAG"
+    autocomplete="off"
+    spellcheck="false"
+  />
+  @if (riotId().value) {
+    <button type="button" class="search-bar__clear" (click)="riotId().setValue('')" aria-label="Effacer">✕</button>
+  }
+  <button type="submit" class="btn btn-primary search-bar__submit">Rechercher</button>
+</div>
+
+<p class="search-help small">
+  @if (riotId().invalid && riotId().touched) {
+    <span class="field-error">Format attendu : Pseudo#TAG (ex. Caps#EUW), comme affiché dans le jeu.</span>
+  } @else {
+    <span class="muted">Essayer :</span>
+    @for (ex of examples; track ex.riotId) {
+      <button type="button" class="chip" (click)="example.emit({ riotId: ex.riotId, platform: ex.platform })">
+        {{ ex.label }}
+      </button>
+    }
+  }
+</p>

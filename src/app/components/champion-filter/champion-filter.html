@@ -1,0 +1,24 @@
+<!-- Inutile de proposer un filtre s'il n'y a qu'un seul champion sur la page -->
+@if (champions().length > 1) {
+  <div class="champion-filter" role="group" aria-label="Filtrer par champion">
+    <span class="champion-filter__label muted small">Champion :</span>
+
+    <button type="button" class="pick" [class.is-active]="value() === ''" [attr.aria-pressed]="value() === ''" (click)="valueChange.emit('')">
+      Tous
+    </button>
+
+    @for (champion of champions(); track champion.name) {
+      <button
+        type="button"
+        class="pick"
+        [class.is-active]="isSelected(champion.name)"
+        [attr.aria-pressed]="isSelected(champion.name)"
+        (click)="toggle(champion.name)"
+      >
+        <img [src]="champion.image" alt="" width="26" height="26" loading="lazy" />
+        {{ champion.name }}
+        <span class="pick__count">{{ champion.games }}</span>
+      </button>
+    }
+  </div>
+}

@@ -1,0 +1,90 @@
+@if (stats(); as s) {
+  <section class="stats" aria-labelledby="stats-title">
+    <h2 id="stats-title" class="stats__title">
+      Statistiques
+      <span class="muted small">
+        sur {{ s.games }} partie(s) {{ filtered() ? 'filtrée(s)' : 'de cette page' }}
+      </span>
+    </h2>
+
+    <div class="stats__grid">
+      <!-- Rang de la saison (Solo/Duo s'il existe) -->
+      <div class="stat stat--rank">
+        @if (ranks()[0]; as rank) {
+          <span class="emblem"><img [src]="rank.emblemUrl" [alt]="rank.tier" /></span>
+          <span class="stat__rank-text">
+            <span class="stat__label">{{ rank.queue }}</span>
+            <span class="stat__rank">{{ rank.tier }}</span>
+            <span class="small"><strong>{{ rank.lp }} LP</strong> · <span class="muted">{{ rank.wins }}V {{ rank.losses }}D ({{ winRate(rank.wins, rank.wins + rank.losses) }} %)</span></span>
+            @if (ranks()[1]; as other) {
+              <span class="muted small">{{ other.queue }} : {{ other.tier }} · {{ other.lp }} LP</span>
+            }
+          </span>
+        } @else {
+          <span class="stat__label">Rang</span>
+          <span class="stat__value">Non classé</span>
+        }
+      </div>
+
+      <!-- Taux de victoire : anneau dessiné en CSS (conic-gradient) -->
+      <div class="stat stat--ring">
+        <span class="ring" [style.--percent]="s.winRate" [class.is-good]="s.winRate >= 50">
+          <strong>{{ s.winRate }} %</strong>
+        </span>
+        <span class="small">
+          <span class="win">{{ s.wins }}V</span> · <span class="loss">{{ s.losses }}D</span>
+        </span>
+      </div>
+
+      <div class="stat">
+        <span class="stat__label">KDA</span>
+        <span class="stat__value">{{ s.kda | number: '1.2-2' }}</span>
+        <span class="muted small">
+          {{ s.kills | number: '1.1-1' }} / <span class="loss">{{ s.deaths | number: '1.1-1' }}</span> /
+          {{ s.assists | number: '1.1-1' }}
+        </span>
+      </div>
+
+      <div class="stat">
+        <span class="stat__label">CS / minute</span>
+        <span class="stat__value">{{ s.csPerMinute | number: '1.1-1' }}</span>
+        <span class="muted small">{{ s.durationSec | duration }} / partie</span>
+      </div>
+
+      <div class="stat">
+        <span class="stat__label">Dégâts / partie</span>
+        <span class="stat__value">{{ s.damage | number: '1.0-0' }}</span>
+        <span class="muted small">{{ s.gold | number: '1.0-0' }} or / partie</span>
+      </div>
+
+      <button type="button" class="stat stat--best" (click)="selectMatch.emit(s.bestMatch)" [title]="'Voir le détail de cette partie : ' + s.bestMatch.championName">
+        <span class="stat__label">Meilleur KDA</span>
+        <span class="stat__best">
+          <img [src]="s.bestMatch.images.tile" alt="" width="36" height="36" />
+          <span class="stat__best-text">
+            <strong>{{ s.bestMatch.kills }}/{{ s.bestMatch.deaths }}/{{ s.bestMatch.assists }}</strong>
+            <span class="muted small">{{ s.bestMatch.kda | number: '1.1-1' }} KDA</span>
+          </span>
+        </span>
+      </button>
+    </div>
+
+    <h3 class="stats__subtitle">Champions joués</h3>
+    <ul class="champs">
+      @for (champion of s.champions; track champion.name) {
+        <li class="champ">
+          <img [src]="champion.image" [alt]="champion.name" width="36" height="36" loading="lazy" />
+          <span class="champ__text">
+            <span class="champ__name">{{ champion.name }}</span>
+            <span class="muted small">
+              {{ champion.games }} partie(s) ·
+              <span [class.win]="winRate(champion.wins, champion.games) >= 50" [class.loss]="winRate(champion.wins, champion.games) < 50">
+                {{ winRate(champion.wins, champion.games) }} %
+              </span>
+            </span>
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
+}

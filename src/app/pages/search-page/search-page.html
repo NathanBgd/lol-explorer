@@ -1,0 +1,76 @@
+<form class="search-form" [formGroup]="form" (ngSubmit)="submit()">
+  <app-search-bar
+    [riotId]="form.controls.riotId"
+    [platform]="form.controls.platform"
+    (example)="tryExample($event.riotId, $event.platform)"
+  />
+  <app-filters [group]="form.controls.filters" (resetFilters)="resetFilters()" />
+</form>
+
+<section class="results">
+  @if (loading()) {
+    <div class="skeleton-grid" aria-label="Chargement">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="skeleton"></div>
+      }
+    </div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-error results__error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn btn-primary" (click)="retry()">Réessayer</button>
+    </div>
+  } @else if (result(); as r) {
+    <!-- Le joueur et ses statistiques. Elles sont calculées sur les parties affichées : elles suivent les filtres. -->
+    <div class="card results__player">
+      <app-player-card [player]="r.player" [showRanks]="false" />
+      <!-- Le filtre par champion, au-dessus des statistiques qu'il modifie -->
+      <app-champion-filter [matches]="r.matches" [value]="filters().champions" (valueChange)="setChampions($event)" />
+      <app-player-stats
+        [matches]="visibleMatches()"
+        [ranks]="r.player.ranks"
+        [filtered]="hiddenCount() > 0"
+        (selectMatch)="selectedMatch.set($event)"
+      />
+    </div>
+
+    <div class="results__toolbar">
+      <p class="results__summary">
+        <strong>{{ visibleMatches().length }}</strong> partie(s) sur cette page
+        @if (hiddenCount() > 0) {
+          <span class="muted"> · {{ hiddenCount() }} masquée(s) par les filtres</span>
+        }
+      </p>
+      <div class="segmented">
+        <button type="button" [class.is-active]="viewMode() === 'list'" (click)="viewMode.set('list')">▦ Liste</button>
+        <button type="button" [class.is-active]="viewMode() === 'slider'" (click)="viewMode.set('slider')">◧ Slider</button>
+      </div>
+    </div>
+
+    @if (r.matches.length === 0) {
+      <div class="empty">
+        <p class="empty__title">Aucune partie trouvée</p>
+        <p class="muted">Ce joueur n'a pas de partie dans cette file ou sur cette période.</p>
+      </div>
+    } @else if (visibleMatches().length === 0) {
+      <div class="empty">
+        <p class="empty__title">Aucune partie de cette page ne correspond aux filtres</p>
+        <p class="muted">Changez de page ou assouplissez les filtres.</p>
+      </div>
+    } @else if (viewMode() === 'list') {
+      <app-match-list [matches]="visibleMatches()" [imageStyle]="filters().imageStyle" (selectMatch)="selectedMatch.set($event)" />
+    } @else {
+      <app-match-slider [matches]="visibleMatches()" (selectMatch)="selectedMatch.set($event)" />
+    }
+
+    <app-pagination [page]="r.page" [hasNext]="r.hasNext" (pageChange)="goToPage($event)" />
+  } @else {
+    <div class="empty">
+      <p class="empty__title">Quel joueur voulez-vous explorer ?</p>
+      <p class="muted">Saisissez un Riot ID (Pseudo#TAG) et choisissez sa région, ou cliquez sur un exemple.</p>
+    </div>
+  }
+</section>
+
+@if (selectedMatch(); as match) {
+  <app-match-detail [match]="match" (closed)="selectedMatch.set(null)" />
+}

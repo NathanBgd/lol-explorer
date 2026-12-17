@@ -1,0 +1,20 @@
+<div class="minimap" role="img" [attr.aria-label]="mapName() + ' : ' + points().length + ' événements'">
+  <img [src]="image()" [alt]="mapName()" width="512" height="512" />
+  @for (point of points(); track $index) {
+    <span
+      [class]="'marker marker--' + point.type + ' team-' + point.teamId"
+      [style.left.%]="point.left"
+      [style.top.%]="point.top"
+      [title]="point.label"
+    ></span>
+  }
+</div>
+
+<ul class="legend small">
+  <li><span class="dot dot--player-kill"></span> Kill du joueur</li>
+  <li><span class="dot dot--player-death"></span> Mort du joueur</li>
+  <li><span class="dot team-100"></span> Kill équipe bleue</li>
+  <li><span class="dot team-200"></span> Kill équipe rouge</li>
+  <li><span class="dot dot--objective"></span> Objectif</li>
+</ul>
+<p class="muted small">Survolez un point pour voir l'événement et sa minute.</p>

@@ -1,0 +1,164 @@
+<dialog #dialog class="detail" aria-labelledby="detail-title" (close)="closed.emit()" (click)="onDialogClick($event)">
+  <div class="detail__inner">
+    <header class="detail__header">
+      <h2 id="detail-title" class="detail__title">
+        <span [class.win]="match().win" [class.loss]="!match().win">
+          {{ match().remake ? 'Remake' : match().win ? 'Victoire' : 'Défaite' }}
+        </span>
+        · {{ match().championName }}
+      </h2>
+      <app-favorite-button [match]="match()" />
+      <button type="button" class="detail__close" (click)="close()" aria-label="Fermer">✕</button>
+    </header>
+
+    <!-- Ce qu'on sait déjà de la partie, affiché tout de suite -->
+    <div class="detail__hero">
+      <img [src]="match().images.splash" [alt]="match().championName" width="1215" height="717" />
+      <div class="detail__hero-info">
+        <p class="detail__kda">
+          {{ match().kills }} / <span class="loss">{{ match().deaths }}</span> / {{ match().assists }}
+          <small>{{ match().kda | number: '1.2-2' }} KDA</small>
+        </p>
+        <p>
+          {{ match().queueName }} · {{ match().durationSec | duration }} · {{ match().playedAt | date: 'EEEE d MMMM y, HH:mm' }}
+          @if (detail(); as d) {
+            · {{ d.mapName }} · patch {{ d.gameVersion }}
+          }
+        </p>
+        <p class="detail__stats">
+          <span>{{ match().cs }} CS</span>
+          <span>{{ match().gold | number }} or</span>
+          <span>{{ match().damage | number }} dégâts aux champions</span>
+        </p>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="detail__loading"><span class="spinner"></span> Chargement de la partie…</div>
+    }
+
+    @if (errorMessage()) {
+      <div class="alert alert-error detail__error" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="btn btn-primary" (click)="load()">Réessayer</button>
+      </div>
+    }
+
+    @if (detail(); as d) {
+      <div class="detail__body">
+        <div class="detail__main">
+          <!-- L'auteur : le joueur et ses champions les plus joués (« ses autres photos ») -->
+          @if (player(); as p) {
+            <section class="detail__section">
+              <app-player-card [player]="p" [showChampions]="true" />
+            </section>
+          }
+
+          <!-- Les autres éléments : les deux équipes -->
+          @for (team of d.teams; track team.teamId) {
+            <section class="detail__section team">
+              <h3 class="team__title">
+                <span [class.win]="team.win" [class.loss]="!team.win">{{ team.win ? 'Victoire' : 'Défaite' }}</span>
+                · {{ team.name }}
+                <span class="muted small">{{ team.kills }} kills</span>
+              </h3>
+              <ul class="objectives small">
+                @for (objective of team.objectives; track objective.label) {
+                  <li>{{ objective.label }} <strong>{{ objective.value }}</strong></li>
+                }
+              </ul>
+              <div class="table-wrap">
+                <table class="players">
+                  <thead>
+                    <tr>
+                      <th>Joueur</th>
+                      <th>KDA</th>
+                      <th>CS</th>
+                      <th>Dégâts</th>
+                      <th>Or</th>
+                      <th>Vision</th>
+                      <th>Objets</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of team.players; track p.puuid) {
+                      <tr [class.is-player]="p.isSearchedPlayer">
+                        <th>
+                          <span class="who">
+                            <img [src]="p.championImage" [alt]="p.championName" width="32" height="32" loading="lazy" />
+                            <span class="who__spells">
+                              @for (spell of p.spells; track $index) {
+                                <img [src]="spell" alt="" width="15" height="15" loading="lazy" />
+                              }
+                            </span>
+                            <span class="who__text">
+                              <span class="who__name">{{ p.riotId }}</span>
+                              <span class="muted small">{{ p.championName }} · niv. {{ p.champLevel }}</span>
+                            </span>
+                          </span>
+                        </th>
+                        <td>{{ p.kills }}/{{ p.deaths }}/{{ p.assists }}</td>
+                        <td>{{ p.cs }}</td>
+                        <td>{{ p.damage | number }}</td>
+                        <td>{{ p.gold | number }}</td>
+                        <td>{{ p.vision }}</td>
+                        <td>
+                          <span class="items">
+                            @for (item of p.items; track $index) {
+                              <img [src]="item" alt="" width="22" height="22" loading="lazy" />
+                            }
+                          </span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+        </div>
+
+        <aside class="detail__side">
+          <!-- La position : la minicarte -->
+          <section class="detail__section">
+            <h3>Sur la carte</h3>
+            @if (d.mapImage) {
+              <app-minimap [image]="d.mapImage" [mapName]="d.mapName" [points]="d.mapPoints" />
+            } @else {
+              <p class="muted">Pas de minicarte pour cette partie (mode de jeu non géré ou partie trop ancienne).</p>
+            }
+          </section>
+
+          <!-- Les commentaires : le fil de la partie -->
+          <section class="detail__section">
+            <h3>Fil de la partie</h3>
+            @if (d.events.length > 0) {
+              <div class="segmented feed__filters">
+                <button type="button" [class.is-active]="eventFilter() === 'all'" (click)="eventFilter.set('all')">Tout</button>
+                <button type="button" [class.is-active]="eventFilter() === 'player'" (click)="eventFilter.set('player')">Le joueur</button>
+                <button type="button" [class.is-active]="eventFilter() === 'objectives'" (click)="eventFilter.set('objectives')">Objectifs</button>
+              </div>
+              <ol class="feed">
+                @for (event of filteredEvents(); track $index) {
+                  <li [class]="'feed__item team-border-' + event.teamId" [class.is-player]="event.involvesPlayer">
+                    <time class="feed__time">{{ event.time | clock }}</time>
+                    @if (event.icon) {
+                      <img [src]="event.icon" alt="" width="24" height="24" loading="lazy" />
+                    } @else {
+                      <span class="feed__symbol">{{ event.type === 'building' ? '♜' : '◆' }}</span>
+                    }
+                    <span>{{ event.text }}</span>
+                  </li>
+                } @empty {
+                  <li class="muted">Aucun événement pour ce filtre.</li>
+                }
+              </ol>
+            } @else {
+              <p class="muted">{{ d.hasTimeline ? 'Aucun événement marquant.' : 'Timeline indisponible pour cette partie.' }}</p>
+            }
+          </section>
+        </aside>
+      </div>
+    }
+  </div>
+</dialog>

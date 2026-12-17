@@ -1,0 +1,85 @@
+<!-- Replié par défaut : les résultats restent juste sous la recherche. Un clic sur « Filtres » l'ouvre. -->
+<details class="filters card">
+  <summary class="filters__summary">Filtres</summary>
+
+  <fieldset class="filters__grid" [formGroup]="group()">
+    <legend class="sr-only">Filtres de recherche</legend>
+
+    <div class="field">
+      <label for="f-queue">File de jeu</label>
+      <select id="f-queue" formControlName="queue">
+        @for (option of queues; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="f-min">Jouées à partir du</label>
+      <input id="f-min" type="date" formControlName="minDate" [max]="today" />
+    </div>
+
+    <div class="field">
+      <label for="f-max">Jouées jusqu'au</label>
+      <input id="f-max" type="date" formControlName="maxDate" [max]="today" />
+    </div>
+
+    <div class="field">
+      <label for="f-sort">Trier par</label>
+      <select id="f-sort" formControlName="sort">
+        @for (option of sortOrders; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="f-champions">Champions</label>
+      <input id="f-champions" type="text" formControlName="champions" placeholder="ex. Ahri, Lee Sin" />
+      <small class="muted">Séparez-les par des virgules (au moins un).</small>
+    </div>
+
+    <div class="field">
+      <label for="f-role">Rôle</label>
+      <select id="f-role" formControlName="role">
+        @for (option of roles; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="f-result">Résultat</label>
+      <select id="f-result" formControlName="result">
+        @for (option of results; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="f-style">Taille des images</label>
+      <select id="f-style" formControlName="imageStyle">
+        @for (option of imageStyles; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field filters__checks">
+      <label class="check">
+        <input type="checkbox" formControlName="hideRemakes" />
+        Masquer les parties écourtées (remakes)
+      </label>
+    </div>
+
+    @if (group().hasError('dateRange')) {
+      <p class="field-error field--wide" role="alert">La date de début doit précéder la date de fin.</p>
+    }
+
+    <div class="filters__actions field--wide">
+      <small class="muted">File et dates interrogent Riot ; les autres filtres s'appliquent à la page affichée, sans attente.</small>
+      <button type="button" class="btn btn-ghost" (click)="resetFilters.emit()">Réinitialiser les filtres</button>
+    </div>
+  </fieldset>
+</details>

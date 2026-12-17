@@ -1,0 +1,188 @@
+.grid {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid--splash {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+
+.grid--loading {
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+
+.grid--tile {
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+}
+
+.card-match {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.card-match.is-win {
+  border-left-color: var(--win);
+  background: linear-gradient(var(--win-bg), var(--win-bg)), var(--surface);
+}
+
+.card-match.is-loss {
+  border-left-color: var(--loss);
+  background: linear-gradient(var(--loss-bg), var(--loss-bg)), var(--surface);
+}
+
+.card-match.is-remake {
+  border-left-color: var(--text-muted);
+  background: var(--surface);
+}
+
+.card-match__media {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: #000;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.card-match__media img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.grid--splash .card-match__media img {
+  aspect-ratio: 1215 / 717;
+}
+
+.grid--loading .card-match__media img {
+  aspect-ratio: 308 / 560;
+}
+
+.card-match__media:hover img,
+.card-match__media:focus-visible img {
+  transform: scale(1.04);
+}
+
+.badge {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.75);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.is-win .badge {
+  color: var(--win);
+}
+
+.is-loss .badge {
+  color: var(--loss);
+}
+
+.is-remake .badge {
+  color: var(--text-muted);
+}
+
+.card-match__fav {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.card-match__info {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.75rem 0.75rem;
+  min-width: 0;
+}
+
+.card-match__info p {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card-match__title {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.card-match__meta {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.card-match__kda {
+  font-size: 0.9rem;
+}
+
+.card-match__items {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.3rem;
+}
+
+.card-match__items img {
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+/* Format « icône » : une ligne compacte, image carrée à gauche. */
+.grid--tile .card-match {
+  flex-direction: row;
+  align-items: center;
+}
+
+.grid--tile .card-match__media {
+  flex: 0 0 5.5rem;
+  align-self: stretch;
+}
+
+.grid--tile .card-match__media img {
+  height: 100%;
+  aspect-ratio: 1;
+}
+
+.grid--tile .badge {
+  left: 0.25rem;
+  bottom: 0.25rem;
+  font-size: 0.6rem;
+}
+
+.grid--tile .card-match__fav {
+  top: 0.35rem;
+  right: 0.35rem;
+}
+
+.grid--tile .card-match__info {
+  flex: 1;
+  padding-right: 2.75rem;
+}
+
+/* Écrans étroits : l'écran de chargement passe à deux colonnes. */
+@media (max-width: 480px) {
+  .grid--loading {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid--tile {
+    grid-template-columns: 1fr;
+  }
+}

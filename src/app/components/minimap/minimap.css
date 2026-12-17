@@ -1,0 +1,98 @@
+.minimap__filters button {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.minimap {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.minimap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.marker {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: help;
+}
+
+.marker:hover {
+  z-index: 2;
+  transform: translate(-50%, -50%) scale(1.8);
+}
+
+.team-100 {
+  background: var(--win);
+}
+
+.team-200 {
+  background: var(--loss);
+}
+
+.marker--player-kill,
+.dot--player-kill {
+  width: 13px;
+  height: 13px;
+  background: #3ddc84;
+  border: 2px solid #fff;
+  z-index: 1;
+}
+
+.marker--player-death,
+.dot--player-death {
+  width: 13px;
+  height: 13px;
+  background: #000;
+  border: 2px solid var(--loss);
+  z-index: 1;
+}
+
+.marker--objective,
+.dot--objective {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--accent);
+  rotate: 45deg;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot--objective {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}

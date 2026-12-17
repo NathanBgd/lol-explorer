@@ -1,0 +1,10 @@
+<button
+  type="button"
+  class="fav-btn"
+  [class.is-on]="isFavorite()"
+  [attr.aria-label]="isFavorite() ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+  [title]="isFavorite() ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+  (click)="toggle($event)"
+>
+  {{ isFavorite() ? '♥' : '♡' }}
+</button>

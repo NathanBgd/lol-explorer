@@ -1,0 +1,31 @@
+<ul [class]="'grid grid--' + imageStyle()">
+  @for (match of matches(); track match.matchId + match.puuid) {
+    <li class="card-match" [class.is-win]="match.win" [class.is-loss]="!match.win" [class.is-remake]="match.remake">
+      <button
+        type="button"
+        class="card-match__media"
+        (click)="selectMatch.emit(match)"
+        [attr.aria-label]="'Voir le détail de la partie : ' + match.championName"
+      >
+        <img [src]="match.images[imageStyle()]" [alt]="match.championName" loading="lazy" />
+        <span class="badge">{{ match.remake ? 'Remake' : match.win ? 'Victoire' : 'Défaite' }}</span>
+      </button>
+      <app-favorite-button class="card-match__fav" [match]="match" />
+
+      <div class="card-match__info">
+        <p class="card-match__title">{{ match.championName }}</p>
+        <p class="card-match__meta">{{ match.playerName }} · {{ match.playedAt | date: 'd MMM y, HH:mm' }}</p>
+        <p class="card-match__kda">
+          <strong>{{ match.kills }} / <span class="loss">{{ match.deaths }}</span> / {{ match.assists }}</strong>
+          <span class="muted">· {{ match.kda | number: '1.2-2' }} KDA · {{ match.cs }} CS</span>
+        </p>
+        <p class="card-match__meta">{{ match.queueName }} · {{ match.durationSec | duration }}</p>
+        <div class="card-match__items">
+          @for (item of match.items; track $index) {
+            <img [src]="item" alt="" width="22" height="22" loading="lazy" />
+          }
+        </div>
+      </div>
+    </li>
+  }
+</ul>
